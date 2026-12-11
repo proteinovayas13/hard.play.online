@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: postgres_db
+    restart: always
+    environment:
+      POSTGRES_USER: bot_user
+      POSTGRES_PASSWORD: bot_password
+      POSTGRES_DB: fitness_bot
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  client_bot:
+    build: .
+    container_name: client_bot
+    command: python main.py
+    restart: always
+    environment:
+      - TZ=Europe/Moscow
+    depends_on:
+      - db
+
+  trainer_bot:
+    build: .
+    container_name: trainer_bot
+    command: python trainer_bot.py
+    restart: always
+    environment:
+      - TZ=Europe/Moscow
+    depends_on:
+      - db
