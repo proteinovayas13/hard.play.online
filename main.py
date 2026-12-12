@@ -6,7 +6,7 @@ import time
 import re
 from threading import Thread
 from flask import Flask
-from supadns import create_smart_client
+from supabase import create_client, Client
 from aiogram import Bot, Dispatcher, F
 from aiogram.filters import CommandStart, StateFilter
 from aiogram.types import Message, CallbackQuery, FSInputFile, ReplyKeyboardMarkup, KeyboardButton, ReplyKeyboardRemove
@@ -26,7 +26,7 @@ SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://kxvypoledtvwqgvbpgx.supab
 SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt4dnlwbG9sZWR0dndxZ3ZicGd4Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc2NjYwMjYxNCwiZXhwIjoyMDgyMTc4NjE0fQ.6SAYVgBkz5A6yxa09hxuNAYz_peVgSA2ooXHP7gM5KA")
 
 # Используем smart_client для обхода возможных проблем с DNS
-supabase = create_smart_client(SUPABASE_URL, SUPABASE_KEY)
+supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 
 # --- FLASK HEALTH CHECK ---
 app = Flask(__name__)
