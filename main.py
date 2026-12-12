@@ -17,13 +17,13 @@ from PIL import Image, ImageDraw, ImageFont
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
 # --- НАСТРОЙКИ (на Render задаются через Environment Variables) ---
-TRAINER_BOT_TOKEN = os.environ.get("TRAINER_BOT_TOKEN", "7342916865:AAGFNBzis28kp-OXgInZzKyl-29Q2uWd-N0")
+TRAINER_BOT_TOKEN = os.environ.get("TRAINER_BOT_TOKEN", "9250077931:AAEhcZHURB4IY7Ez_8UwZ_QACRxK2cJCUYY")
 CLIENT_BOT_TOKEN = os.environ.get("CLIENT_BOT_TOKEN", "9285014061:AAExOlRqFn9ZyvPHoYoHTv4J6zonAaztfds")
 ADMIN_ID = int(os.environ.get("ADMIN_ID", "6159736716"))
 
 # --- SUPABASE ---
-SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://kxvypoledtvwqgvbpgx.supabase.co")
-SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt4dnlwbG9sZWR0dndxZ3ZicGd4Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc2NjYwMjYxNCwiZXhwIjoyMDgyMTc4NjE0fQ.6SAYVgBkz5A6yxa09hxuNAYz_peVgSA2ooXHP7gM5KA")
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://rdnhngxizrbkhbkrpfgt.supabase.co")
+SUPABASE_KEY = os.environ.get("SUPABASE_KEY")
 
 # Используем smart_client для обхода возможных проблем с DNS
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
