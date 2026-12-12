@@ -3,4 +3,3 @@ supabase
 flask
 apscheduler
 pillow
-supadns
