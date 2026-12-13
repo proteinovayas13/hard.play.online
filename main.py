@@ -16,16 +16,26 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 from PIL import Image, ImageDraw, ImageFont
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
+# Попытка загрузить .env (если библиотека установлена)
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
 # --- НАСТРОЙКИ (на Render задаются через Environment Variables) ---
-TRAINER_BOT_TOKEN = os.environ.get("TRAINER_BOT_TOKEN", "9250077931:AAEhcZHURB4IY7Ez_8UwZ_QACRxK2cJCUYY")
-CLIENT_BOT_TOKEN = os.environ.get("CLIENT_BOT_TOKEN", "9285014061:AAExOlRqFn9ZyvPHoYoHTv4J6zonAaztfds")
+TRAINER_BOT_TOKEN = os.environ.get("TRAINER_BOT_TOKEN")
+CLIENT_BOT_TOKEN = os.environ.get("CLIENT_BOT_TOKEN")
 ADMIN_ID = int(os.environ.get("ADMIN_ID", "6159736716"))
 
 # --- SUPABASE ---
-SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://rdnhngxizrbkhbkrpfgt.supabase.co")
+SUPABASE_URL = os.environ.get("SUPABASE_URL")
 SUPABASE_KEY = os.environ.get("SUPABASE_KEY")
 
-# Используем smart_client для обхода возможных проблем с DNS
+if not SUPABASE_URL or not SUPABASE_KEY:
+    logging.error("КРИТИЧЕСКАЯ ОШИБКА: Переменные SUPABASE_URL или SUPABASE_KEY не заданы!")
+    sys.exit(1)
+
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 
 # --- FLASK HEALTH CHECK ---
