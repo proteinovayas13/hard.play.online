@@ -139,6 +139,7 @@ async def process_day_name(message: Message, state: FSMContext):
     await message.answer("Отправьте текст тренировки (одним сообщением):")
     await state.set_state(AdminState.waiting_for_content)
 
+# ИЗМЕНЕННАЯ ФУНКЦИЯ (добавлена отправка превью-картинок)
 @trainer_dp.message(AdminState.waiting_for_content)
 async def process_content(message: Message, state: FSMContext):
     data = await state.get_data()
@@ -149,15 +150,19 @@ async def process_content(message: Message, state: FSMContext):
     current_block_title = None
     current_block_content = []
     blocks_saved = 0
+    saved_blocks = []
+
     if not any(re.match(r'^\d+\.', line) for line in lines):
         add_program_block(client_id, day_name, "Тренировка", content)
         blocks_saved = 1
+        saved_blocks.append(f"Тренировка\n{content}")
     else:
         for line in lines:
             if re.match(r'^\d+\.', line):
                 if current_block_title and current_block_content:
                     content_str = "\n".join(current_block_content).strip()
                     add_program_block(client_id, day_name, current_block_title, content_str)
+                    saved_blocks.append(f"{current_block_title}\n{content_str}")
                     blocks_saved += 1
                 current_block_title = line
                 current_block_content = []
@@ -167,9 +172,20 @@ async def process_content(message: Message, state: FSMContext):
         if current_block_title and current_block_content:
             content_str = "\n".join(current_block_content).strip()
             add_program_block(client_id, day_name, current_block_title, content_str)
+            saved_blocks.append(f"{current_block_title}\n{content_str}")
             blocks_saved += 1
+            
     await state.clear()
     await message.answer(f"✅ Тренировка добавлена! Сохранено блоков: {blocks_saved}", reply_markup=get_main_reply_keyboard())
+    
+    if saved_blocks:
+        await message.answer("👀 <i>Вот так это увидят ваши клиенты:</i>", parse_mode="HTML")
+        for idx, block in enumerate(saved_blocks):
+            img_path = create_workout_image(block, f"preview_{idx}.png")
+            photo = FSInputFile(img_path)
+            await message.answer_photo(photo=photo)
+            if os.path.exists(img_path):
+                os.remove(img_path)
 
 @trainer_dp.message(F.text == "📤 Посмотреть программу")
 async def btn_send_week(message: Message):
@@ -355,7 +371,7 @@ def get_today_results(user_id, workout_name):
 def log_message(user_id, message_id):
     supabase.table("message_log").insert({"user_id": user_id, "message_id": message_id}).execute()
 
-# ИСПРАВЛЕННАЯ ФУНКЦИЯ ГЕНЕРАЦИИ КАРТИНКИ
+# ИСПРАВЛЕННАЯ ФУНКЦИЯ ГЕНЕРАЦИИ КАРТИНКИ (динамическая высота)
 def create_workout_image(block_text, filename="workout.png"):
     W = 1080
     # Временная высота, чтобы отрисовать текст и понять его реальный размер
