@@ -85,13 +85,18 @@ def add_program_block(client_id, day_name, title, content):
 def clear_programs():
     supabase.table("programs").delete().neq("id", 0).execute()
 
+# ИСПРАВЛЕННЫЕ ФУНКЦИИ (без ошибки PGRST200)
 def get_all_programs():
-    res = supabase.table("programs").select("client_id, day_name, title, clients(name)").execute()
-    return [(r["client_id"], r.get("clients", {}).get("name") if r.get("clients") else None, r["day_name"], r["title"]) for r in res.data]
+    res_prog = supabase.table("programs").select("client_id, day_name, title").execute()
+    res_clients = supabase.table("clients").select("user_id, name").execute()
+    clients_dict = {c["user_id"]: c["name"] for c in res_clients.data}
+    return [(r["client_id"], clients_dict.get(r["client_id"]), r["day_name"], r["title"]) for r in res_prog.data]
 
 def get_all_results(admin_id, show_all=False):
-    res = supabase.table("results").select("user_id, workout_name, block_index, result_text, created_at, clients(name)").order("created_at", desc=True).execute()
-    return [(r["user_id"], r.get("clients", {}).get("name") if r.get("clients") else None, r["workout_name"], r["block_index"], r["result_text"], r["created_at"]) for r in res.data]
+    res_results = supabase.table("results").select("user_id, workout_name, block_index, result_text, created_at").order("created_at", desc=True).execute()
+    res_clients = supabase.table("clients").select("user_id, name").execute()
+    clients_dict = {c["user_id"]: c["name"] for c in res_clients.data}
+    return [(r["user_id"], clients_dict.get(r["user_id"]), r["workout_name"], r["block_index"], r["result_text"], r["created_at"]) for r in res_results.data]
 
 def clear_my_results(admin_id):
     supabase.table("results").delete().eq("user_id", admin_id).execute()
