@@ -26,7 +26,7 @@ except ImportError:
 # --- НАСТРОЙКИ (на Render задаются через Environment Variables) ---
 TRAINER_BOT_TOKEN = os.environ.get("TRAINER_BOT_TOKEN")
 CLIENT_BOT_TOKEN = os.environ.get("CLIENT_BOT_TOKEN")
-ADMIN_ID = int(os.environ.get("ADMIN_ID", "6159736716"))
+ADMIN_ID = int(os.environ.get("ADMIN_ID"))
 
 # --- SUPABASE ---
 SUPABASE_URL = os.environ.get("SUPABASE_URL")
