@@ -355,56 +355,78 @@ def get_today_results(user_id, workout_name):
 def log_message(user_id, message_id):
     supabase.table("message_log").insert({"user_id": user_id, "message_id": message_id}).execute()
 
+# ИСПРАВЛЕННАЯ ФУНКЦИЯ ГЕНЕРАЦИИ КАРТИНКИ
 def create_workout_image(block_text, filename="workout.png"):
-    W, H = 1080, 1080
-    img = Image.new('RGB', (W, H), color='#111111')
-    draw = ImageDraw.Draw(img)
+    W = 1080
+    # Временная высота, чтобы отрисовать текст и понять его реальный размер
+    dummy_img = Image.new('RGB', (W, 1000), color='#111111')
+    dummy_draw = ImageDraw.Draw(dummy_img)
+    
     try:
         font_title = ImageFont.truetype("font.ttf", 60)
         font_text = ImageFont.truetype("font.ttf", 45)
     except IOError:
         font_title = ImageFont.load_default()
         font_text = ImageFont.load_default()
+        
     lines = block_text.split('\n')
     if not lines:
         return filename
+        
     title = lines[0].upper()
-    title_bbox = draw.textbbox((0, 0), title, font=font_title)
-    title_w = title_bbox[2] - title_bbox[0]
-    if title_w > W - 100:
-        words = title.split(' ')
-        title = ""
-        for word in words:
-            if draw.textbbox((0, 0), title + word, font=font_title)[2] > W - 100:
-                break
-            title += word + " "
-    title_bbox = draw.textbbox((0, 0), title, font=font_title)
-    title_w = title_bbox[2] - title_bbox[0]
-    draw.text(((W - title_w) / 2, 150), title, font=font_title, fill='#7CFC00')
-    draw.rectangle([(W/2 - 150, 250), (W/2 + 150, 260)], fill='#7CFC00')
+    
+    # Рассчитываем высоту динамически
     y_offset = 350
+    wrapped_lines = []
+    
+    # Сначала разбиваем текст на строки нужной ширины
     for line in lines[1:]:
         if not line.strip():
+            wrapped_lines.append("")
             continue
         words = line.split(' ')
         current_line = ""
         for word in words:
             test_line = current_line + word + " "
-            bbox = draw.textbbox((0, 0), test_line, font=font_text)
+            bbox = dummy_draw.textbbox((0, 0), test_line, font=font_text)
             if bbox[2] - bbox[0] > W - 100:
-                line_bbox = draw.textbbox((0, 0), current_line, font=font_text)
-                line_w = line_bbox[2] - line_bbox[0]
-                draw.text(((W - line_w) / 2, y_offset), current_line, font=font_text, fill='white')
-                y_offset += 60
+                wrapped_lines.append(current_line.strip())
                 current_line = word + " "
             else:
                 current_line = test_line
         if current_line:
-            line_bbox = draw.textbbox((0, 0), current_line, font=font_text)
+            wrapped_lines.append(current_line.strip())
+            
+    # Вычисляем нужную высоту: начальный отступ + количество строк * высоту строки + запас
+    # Каждая пустая строка тоже занимает место
+    H = y_offset + (len(wrapped_lines) * 70) + 200 
+    
+    # Создаем картинку уже с правильной высотой
+    img = Image.new('RGB', (W, H), color='#111111')
+    draw = ImageDraw.Draw(img)
+    
+    # Рисуем заголовок
+    title_bbox = draw.textbbox((0, 0), title, font=font_title)
+    title_w = title_bbox[2] - title_bbox[0]
+    
+    # Если заголовок слишком длинный, обрезаем или переносим (упрощенно - просто центрируем)
+    if title_w > W - 100:
+        title = title[:30] + "..."
+        title_bbox = draw.textbbox((0, 0), title, font=font_title)
+        title_w = title_bbox[2] - title_bbox[0]
+        
+    draw.text(((W - title_w) / 2, 150), title, font=font_title, fill='#7CFC00')
+    draw.rectangle([(W/2 - 150, 250), (W/2 + 150, 260)], fill='#7CFC00')
+    
+    # Рисуем основной текст
+    current_y = 350
+    for line in wrapped_lines:
+        if line:
+            line_bbox = draw.textbbox((0, 0), line, font=font_text)
             line_w = line_bbox[2] - line_bbox[0]
-            draw.text(((W - line_w) / 2, y_offset), current_line, font=font_text, fill='white')
-            y_offset += 60
-        y_offset += 10
+            draw.text(((W - line_w) / 2, current_y), line, font=font_text, fill='white')
+        current_y += 70 # Шаг между строками
+        
     img.save(filename)
     return filename
 
